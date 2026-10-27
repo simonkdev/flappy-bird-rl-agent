@@ -20,8 +20,6 @@ The main purpose of this project was to learn the inner workings and implementat
 - A deterministic C++ Flappy Bird simulation with a Python environment API.
 - A spatial CNN actor and critic trained with Proximal Policy Optimization.
 - Frame stacking: five 42x42 grayscale frames per policy decision.
-- C++ vectorized rollouts for the real game simulation, plus a fast Python
-  approximation for focused tests.
 - Deterministic and stochastic checkpoint validation on fixed seed ranges.
 - Checkpoint comparison on paired seeds.
 - A Tkinter checkpoint watcher with game view, exact observation stack,
