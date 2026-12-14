@@ -11,7 +11,6 @@
   <main>
     <header>
       <h1>FLAP-1 Replay Watcher</h1>
-      <p class="subtitle">Recorded runs · No live inference</p>
     </header>
     <fieldset class="controls">
       <legend>Playback Controls</legend>
@@ -36,25 +35,21 @@
 
     <div class="views">
       <section class="pane" aria-labelledby="native-title">
-        <h2 id="native-title">Native Game View</h2>
+        <h2 id="native-title">Game View</h2>
         <div class="game-screen">
           <video id="native" playsinline muted preload="metadata" aria-label="Recorded full-color C++ game window"></video>
           <p id="native-placeholder" class="native-placeholder">Loading native view…</p>
         </div>
-        <p class="caption">Full-color recording from the C++ renderer.</p>
       </section>
       <section class="pane" aria-labelledby="game-title">
-        <h2 id="game-title">Grayscale Observation</h2>
-        <div class="game-screen"><canvas id="game" width="42" height="42" aria-label="Original game observation from the recording"></canvas></div>
-        <p class="caption">42 × 42 grayscale, as in the desktop watcher.</p>
+        <h2 id="game-title">Current Observation</h2>
+        <div class="game-screen"><canvas id="game" width="42" height="42" aria-label="Current grayscale frame at the selected decision"></canvas></div>
       </section>
     </div>
 
     <section class="pane stack-pane" aria-labelledby="stack-title">
-      <h2 id="stack-title">Debug Frame Stack</h2>
+      <h2 id="stack-title">Agent Input</h2>
       <div class="stack" id="stack"></div>
-      <p class="caption">Five observations, oldest to newest, at the selected decision.</p>
-      <p id="decision" class="decision">No decision loaded.</p>
     </section>
     <details class="pane telemetry" open>
       <summary>Telemetry</summary>

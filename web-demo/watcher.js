@@ -4,7 +4,7 @@ const byId = (id) => document.getElementById(id);
 const select = byId('run'), play = byId('play'), stop = byId('stop'), seek = byId('seek');
 const previous = byId('previous'), next = byId('next'), speed = byId('speed');
 const log = byId('log'), status = byId('status'), score = byId('score'), source = byId('source');
-const time = byId('time'), decisionLabel = byId('decision');
+const time = byId('time');
 const native = byId('native'), nativePlaceholder = byId('native-placeholder');
 let runs = [], active, frame = 0, clock = 0, last = null, playing = false, animation, generation = 0;
 let loadedController, renderedDecision = -2, renderedScore = -1;
@@ -98,7 +98,6 @@ function paint() {
   const { run, frames } = active, total = run.frameCount - 1;
   const index = decisionAt(run.decisions, frame);
   const current = run.decisions[index];
-  displayFrame(game, frames, frame);
   seek.value = frame;
   time.textContent = `${(frame / run.fps).toFixed(1)} / ${(total / run.fps).toFixed(1)} s`;
   const completed = frame === total ? index : index - 1;
@@ -107,11 +106,17 @@ function paint() {
   const key = index * 2 + Number(frame === total);
   if (key !== renderedDecision) {
     renderedDecision = key;
+    displayFrame(game, frames, current.stack.at(-1));
     current.stack.forEach((tick, i) => displayFrame(stack[i], frames, tick));
-    decisionLabel.textContent = `Decision ${index + 1} · ${current.action ? 'Flap' : 'No flap'} · tick ${current.tick}`;
-    const recent = run.decisions.slice(Math.max(0, completed - 7), completed + 1);
-    const lines = recent.map((item, i) =>
-      `step=${Math.max(1, completed - 6) + i}  tick=${item.tick}  action=${item.action ? 'flap' : 'no_flap'}  reward=${item.reward.toFixed(2)}  score=${item.score}  alive=${Number(item.alive)}`);
+    const first = Math.max(0, index - 7);
+    function summary(item, i, done) {
+      const prefix = `step=${i + 1}  tick=${item.tick}  action=${item.action ? 'flap' : 'no_flap'}`;
+      return done
+        ? `${prefix}  reward=${item.reward.toFixed(2)}  score=${item.score}  alive=${Number(item.alive)}`
+        : prefix;
+    }
+    const lines = run.decisions.slice(first, index).map((item, i) => summary(item, first + i, true));
+    lines.push(summary(current, index, frame === total));
     log.textContent = [`recording=${run.id}  seed=${run.seed}`, ...lines].join('\n');
     log.scrollTop = log.scrollHeight;
   }
@@ -228,7 +233,6 @@ async function openRun(run) {
   updateControls();
   clearSurface(game);
   stack.forEach(clearSurface);
-  decisionLabel.textContent = 'Loading decisions…';
   log.textContent = 'Loading frames…';
   score.textContent = 'Score: —';
   source.textContent = '';
@@ -252,7 +256,6 @@ async function openRun(run) {
     status.textContent = 'The recording could not load. Try switching recordings.';
     log.textContent = 'No replay data available.';
     nativePlaceholder.textContent = 'No native recording loaded.';
-    decisionLabel.textContent = '';
   }
 }
 play.addEventListener('click', togglePlay);

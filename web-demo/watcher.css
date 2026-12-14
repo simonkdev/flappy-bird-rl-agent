@@ -19,8 +19,7 @@ main { max-inline-size: 1120px; margin-inline: auto; padding: 18px clamp(12px, 3
 header { margin-block-end: 14px; }
 h1 { margin: 0; font-size: clamp(1.35rem, 3.5vw, 1.65rem); line-height: 1.2; }
 p { margin: 0; }
-.subtitle, .source, .caption, footer { color: var(--quiet); font-size: .88rem; line-height: 1.45; }
-.subtitle { margin-top: 5px; }
+.source, footer { color: var(--quiet); font-size: .88rem; line-height: 1.45; }
 .controls, .pane { min-inline-size: 0; border: 1px solid var(--stroke); margin: 0; padding: 10px 12px 12px; }
 .controls legend, h2 { font-size: 1rem; font-weight: 650; }
 .controls legend { padding-inline: 5px; }
@@ -51,8 +50,6 @@ canvas { display: block; image-rendering: pixelated; background: var(--screen); 
 .stack figure { margin: 0; min-inline-size: 0; }
 .stack canvas { inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid var(--screen); }
 .stack figcaption { margin-top: 4px; text-align: center; font: .85rem ui-monospace, monospace; }
-.caption { margin-top: 7px; }
-.decision { margin-top: 13px; white-space: normal; font-variant-numeric: tabular-nums; }
 .telemetry summary { cursor: pointer; font-weight: 650; }
 .telemetry[open] summary { margin-block-end: 8px; }
 .telemetry pre { margin: 0; padding: 10px; color: var(--terminal-ink); background: var(--terminal); min-block-size: 9rem; max-block-size: 15rem; overflow: auto; font: .9rem/1.5 ui-monospace, monospace; white-space: pre; }
