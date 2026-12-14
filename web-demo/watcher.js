@@ -153,7 +153,7 @@ function syncNative() {
 }
 function finishPlayback() {
   pause();
-  status.textContent = active?.run.terminated === false ? 'Recording ended at the clip limit.' : 'Replay finished.';
+  status.textContent = active?.run.terminated === true ? 'Replay finished · collision.' : 'Replay finished.';
 }
 function advance(now) {
   if (!playing || !active) return;
