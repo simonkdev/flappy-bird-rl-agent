@@ -37,6 +37,8 @@
 body { margin: 0; }
 main { max-inline-size: 1120px; margin-inline: auto; padding: 18px clamp(12px, 3vw, 22px) 25px; }
 header { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-block-end: 14px; }
+.brand { display: flex; align-items: center; gap: clamp(6px, 1.15vw, 12px); min-inline-size: 0; }
+.brand-logo { display: block; inline-size: clamp(40px, 7vw, 56px); block-size: auto; flex: none; }
 h1 { margin: 0; font-size: clamp(1.35rem, 3.5vw, 1.65rem); line-height: 1.2; }
 p { margin: 0; }
 .source, footer { color: var(--quiet); font-size: .88rem; line-height: 1.45; }
