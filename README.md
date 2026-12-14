@@ -189,3 +189,11 @@ that is an expected consequence of sampling from the learned action
 distribution.
 
 FLAP-1 is experimental software and does not claim to solve Flappy Bird.
+
+### Configurable frame-history pilot
+
+See [the pilot guide](docs/frame_stack_pilot.md) for TOML configuration, isolated runs,
+held-out evaluation, raw-data preservation, recovery and plots. Start with
+`python -m train.pilot configs/frame_stack_dry_run.toml --plan`, then run without
+`--plan` for the tiny validation budget. The full protocol is in
+`configs/frame_stack_pilot.toml`; it is not launched by the dry run.

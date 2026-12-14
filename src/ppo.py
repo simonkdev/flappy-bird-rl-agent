@@ -53,6 +53,8 @@ class PPO:
                 FlappyEnv(
                     width=config.OBS_WIDTH,
                     height=config.OBS_HEIGHT,
+                    ticks_per_step=config.ENV_TICKS_PER_STEP,
+                    dt=config.ENV_DT,
                     debug_window=debug_window,
                     show_game_window=show_game_window,
                 )
@@ -65,12 +67,16 @@ class PPO:
                     num_envs=self.num_envs,
                     width=config.OBS_WIDTH,
                     height=config.OBS_HEIGHT,
+                    ticks_per_step=config.ENV_TICKS_PER_STEP,
+                    dt=config.ENV_DT,
                 )
             elif self.env_backend == "cpp_vector":
                 self.vector_env = VectorFlappyEnv(
                     num_envs=self.num_envs,
                     width=config.OBS_WIDTH,
                     height=config.OBS_HEIGHT,
+                    ticks_per_step=config.ENV_TICKS_PER_STEP,
+                    dt=config.ENV_DT,
                 )
             else:
                 raise ValueError(f"Unsupported env_backend: {self.env_backend!r}")
@@ -78,6 +84,7 @@ class PPO:
             self.framestack_buffers = [[] for _ in range(self.num_envs)]
         self.last_trajectory_stats = []
         self.last_training_metrics = {}
+        self.transition_observer = None
         self.current_results = None
         self.episode_steps = None
         self.training_seed_rng = tf.random.Generator.from_seed(config.TRAINING_SEED)
@@ -349,6 +356,9 @@ class PPO:
                 )
                 collected_steps += 1
 
+                if self.transition_observer is not None:
+                    self.transition_observer(i, reward, result.terminated,
+                                             self.episode_steps[i] + 1 >= config.MAX_NUM_STEPS)
                 self.episode_steps[i] += 1
                 self.current_results[i] = result
                 if result.terminated or self.episode_steps[i] >= config.MAX_NUM_STEPS:
@@ -406,6 +416,9 @@ class PPO:
                 )
                 collected_steps += 1
 
+                if self.transition_observer is not None:
+                    self.transition_observer(i, reward, result.terminated,
+                                             self.episode_steps[i] + 1 >= config.MAX_NUM_STEPS)
                 self.episode_steps[i] += 1
                 self.current_results[i] = result
                 if result.terminated or self.episode_steps[i] >= config.MAX_NUM_STEPS:
@@ -551,6 +564,8 @@ class PPO:
 
         scores = []
         steps = []
+        returns = []
+        terminated = []
         for offset in range(0, episodes, batch_size):
             batch_episodes = min(batch_size, episodes - offset)
             stats = self._evaluate_policy_batch(
@@ -563,7 +578,10 @@ class PPO:
             )
             scores.extend(stats["scores"])
             steps.extend(stats["steps"])
-        return self._summarize_evaluation(scores, steps, target_score)
+            returns.extend(stats.get("returns", []))
+            terminated.extend(stats.get("terminated", []))
+        return self._summarize_evaluation(scores, steps, target_score) | {
+            "returns": returns, "terminated": terminated}
 
     def _evaluate_policy_batch(
         self,
@@ -580,6 +598,8 @@ class PPO:
                     num_envs=episodes,
                     width=config.OBS_WIDTH,
                     height=config.OBS_HEIGHT,
+                    ticks_per_step=config.ENV_TICKS_PER_STEP,
+                    dt=config.ENV_DT,
                 ),
                 episodes,
                 max_steps,
@@ -593,6 +613,8 @@ class PPO:
                     num_envs=episodes,
                     width=config.OBS_WIDTH,
                     height=config.OBS_HEIGHT,
+                    ticks_per_step=config.ENV_TICKS_PER_STEP,
+                    dt=config.ENV_DT,
                 ),
                 episodes,
                 max_steps,
@@ -656,6 +678,8 @@ class PPO:
             finished = [False for _ in range(episodes)]
             steps = [0 for _ in range(episodes)]
             scores = [0 for _ in range(episodes)]
+            returns = [0.0 for _ in range(episodes)]
+            terminated = [False for _ in range(episodes)]
 
             while not all(finished):
                 active_indices = [i for i, done in enumerate(finished) if not done]
@@ -677,6 +701,8 @@ class PPO:
                     results[index] = result
                     steps[index] += 1
                     scores[index] = result.score
+                    returns[index] += self.reward_from_transition(result)
+                    terminated[index] = result.terminated
                     if (
                         result.terminated
                         or steps[index] >= max_steps
@@ -684,7 +710,8 @@ class PPO:
                     ):
                         finished[index] = True
 
-            return self._summarize_evaluation(scores, steps, target_score)
+            return self._summarize_evaluation(scores, steps, target_score) | {
+                "returns": returns, "terminated": terminated}
         finally:
             env.close()
 
@@ -698,13 +725,17 @@ class PPO:
     ):
         scores = []
         steps = []
-        env = FlappyEnv(width=config.OBS_WIDTH, height=config.OBS_HEIGHT)
+        returns = []
+        terminated = []
+        env = FlappyEnv(width=config.OBS_WIDTH, height=config.OBS_HEIGHT,
+                        ticks_per_step=config.ENV_TICKS_PER_STEP, dt=config.ENV_DT)
         try:
             for episode in range(episodes):
                 buffer = []
                 result = env.reset_result(seed=seed_start + episode)
                 score = 0
                 step_count = 0
+                episode_return = 0.0
                 for step in range(max_steps):
                     state = self.stack_frame_with_buffer(result.observation, step, buffer)
                     if deterministic:
@@ -712,13 +743,17 @@ class PPO:
                     else:
                         action = self.decide(state)[0]
                     result = env.step_result(action)
+                    episode_return += self.reward_from_transition(result)
                     score = result.score
                     step_count = step + 1
                     if result.terminated or score >= target_score:
                         break
+                returns.append(episode_return)
+                terminated.append(result.terminated)
                 scores.append(score)
                 steps.append(step_count)
-            return self._summarize_evaluation(scores, steps, target_score)
+            return self._summarize_evaluation(scores, steps, target_score) | {
+                "returns": returns, "terminated": terminated}
         finally:
             env.close()
 

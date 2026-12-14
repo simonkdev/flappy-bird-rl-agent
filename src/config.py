@@ -49,3 +49,12 @@ VALIDATION_SEED_START = 3_000_000_000
 REWARD_STD = 0.01
 REWARD_PASSED_PIPE = 10.0
 REWARD_DIE = -1.0
+
+# Explicit existing optimizer and simulation defaults (shared by all pilot conditions).
+OPTIMIZER = "Adam"
+ADAM_BETA_1 = 0.9
+ADAM_BETA_2 = 0.999
+ADAM_EPSILON = 1e-7
+ADAM_AMSGRAD = False
+ENV_TICKS_PER_STEP = 4
+ENV_DT = 1.0 / 60.0

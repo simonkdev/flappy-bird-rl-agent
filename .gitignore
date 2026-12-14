@@ -11,3 +11,6 @@ devenv.local.yaml
 __pycache__
 checkpoints/
 notes
+
+# Reproducible pilot artifacts (retain locally, do not commit model/data outputs)
+experiments/

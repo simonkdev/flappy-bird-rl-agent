@@ -39,7 +39,11 @@ class Actor(tf.keras.Model):
         self.policy = layers.Dense(num_actions)
 
         self.optimizer = tf.keras.optimizers.Adam(
-            learning_rate=config.LEARNING_RATE
+            learning_rate=config.LEARNING_RATE,
+            beta_1=config.ADAM_BETA_1,
+            beta_2=config.ADAM_BETA_2,
+            epsilon=config.ADAM_EPSILON,
+            amsgrad=config.ADAM_AMSGRAD
         )
 
     def call(self, observation, return_probs=False):

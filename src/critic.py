@@ -40,7 +40,11 @@ class Critic(tf.keras.Model):
         self.value = layers.Dense(1)
 
         self.optimizer = tf.keras.optimizers.Adam(
-            learning_rate=config.CRITIC_LEARNING_RATE
+            learning_rate=config.CRITIC_LEARNING_RATE,
+            beta_1=config.ADAM_BETA_1,
+            beta_2=config.ADAM_BETA_2,
+            epsilon=config.ADAM_EPSILON,
+            amsgrad=config.ADAM_AMSGRAD
         )
 
     def call(self, observation):
