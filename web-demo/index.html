@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLAP-1 Replay Watcher</title>
+  <link rel="stylesheet" href="./watcher.css">
+  <script type="module" src="./watcher.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>FLAP-1 Replay Watcher</h1>
+      <p class="subtitle">Recorded runs · No live inference</p>
+    </header>
+    <fieldset class="controls">
+      <legend>Playback Controls</legend>
+      <div class="inputs">
+        <label class="run-control">Recording <select id="run" disabled><option>Loading recordings…</option></select></label>
+        <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        <div class="buttons">
+          <button type="button" id="play" disabled>Play</button>
+          <button type="button" id="stop" disabled>Stop</button>
+          <button type="button" id="previous" aria-label="Previous frame" title="Previous frame" disabled>−1</button>
+          <button type="button" id="next" aria-label="Next frame" title="Next frame" disabled>+1</button>
+        </div>
+        <output id="score" class="score">Score: —</output>
+      </div>
+      <div class="timeline">
+        <label for="seek">Timeline</label>
+        <input id="seek" type="range" min="0" max="0" value="0" aria-label="Replay timeline" disabled>
+        <span id="time">0.0 / 0.0 s</span>
+      </div>
+      <p class="source" id="source"></p>
+    </fieldset>
+
+    <div class="views">
+      <section class="pane" aria-labelledby="native-title">
+        <h2 id="native-title">Native Game View</h2>
+        <div class="game-screen">
+          <video id="native" playsinline muted preload="metadata" aria-label="Recorded full-color C++ game window"></video>
+          <p id="native-placeholder" class="native-placeholder">Loading native view…</p>
+        </div>
+        <p class="caption">Full-color recording from the C++ renderer.</p>
+      </section>
+      <section class="pane" aria-labelledby="game-title">
+        <h2 id="game-title">Grayscale Observation</h2>
+        <div class="game-screen"><canvas id="game" width="42" height="42" aria-label="Original game observation from the recording"></canvas></div>
+        <p class="caption">42 × 42 grayscale, as in the desktop watcher.</p>
+      </section>
+    </div>
+
+    <section class="pane stack-pane" aria-labelledby="stack-title">
+      <h2 id="stack-title">Debug Frame Stack</h2>
+      <div class="stack" id="stack"></div>
+      <p class="caption">Five observations, oldest to newest, at the selected decision.</p>
+      <p id="decision" class="decision">No decision loaded.</p>
+    </section>
+    <details class="pane telemetry" open>
+      <summary>Telemetry</summary>
+      <pre id="log" tabindex="0" aria-label="Recorded decision telemetry">Waiting for replay data.</pre>
+    </details>
+    <p class="status" id="status" role="status">Loading recordings…</p>
+    <footer>Source: <a href="https://github.com/simonkdev/flappy-bird-rl-agent">FLAP-1</a>. Original native game and engine: <a href="https://github.com/TS-Code-Studios/flappy-bird">TS-Code-Studios/flappy-bird</a>.</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# FLAP-1 Replay Watcher prototype
+
+Static browser prototype modeled on the Tkinter desktop watcher. It presents a full-color recording of the native C++ game window and synchronized grayscale observations, the five-frame policy-format stack, and real per-decision telemetry. Replay playback does not run inference or the C++ engine in the browser.
+
+The two bundled samples were recorded in the original FLAP-1 C++ environment, with seeds 12 and 13, using a deterministic pixel-gap reference controller. They are **not** runs from a trained checkpoint and do not contain model scores or probabilities. The grayscale frames are 42×42 at 60 Hz. The trace logs every four-tick controller decision. The stack indices point to the exact decision-boundary frames, with reset padding.
+
+The video and grayscale views have equal-sized panels and keep their original aspect ratios. Play/pause, stop, speed, step forward/back, and scrub share one timeline. Telemetry can be collapsed and is open by default. Opening a clip loads only its frames from the same origin. The frame file contains concatenated uint8 grayscale frames compressed with gzip; the manifest provides dimensions, provenance, decisions and stack indices.
+
+Serve this directory over HTTP (for example `python3 -m http.server 4173`). There are no package installs, compile-time dependencies, model downloads, uploads, or server functions. When deployed on Vercel, keep Preview access protected until a public release is agreed.
+
+Upstream native game and engine: [TS-Code-Studios/flappy-bird](https://github.com/TS-Code-Studios/flappy-bird) (base game by TP-xx, engine by FRBFStudios). See the main project README for details.

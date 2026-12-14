@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  --desktop: #ecebe7;
+  --control: #f7f6f3;
+  --stroke: #aaa9a1;
+  --ink: #20231f;
+  --quiet: #51554d;
+  --screen: #111111;
+  --terminal: #101510;
+  --terminal-ink: #d7f5d0;
+  --focus: #278a5b;
+  font: 14px system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--desktop);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+main { max-inline-size: 1120px; margin-inline: auto; padding: 18px clamp(12px, 3vw, 22px) 25px; }
+header { margin-block-end: 14px; }
+h1 { margin: 0; font-size: clamp(1.35rem, 3.5vw, 1.65rem); line-height: 1.2; }
+p { margin: 0; }
+.subtitle, .source, .caption, footer { color: var(--quiet); font-size: .88rem; line-height: 1.45; }
+.subtitle { margin-top: 5px; }
+.controls, .pane { min-inline-size: 0; border: 1px solid var(--stroke); margin: 0; padding: 10px 12px 12px; }
+.controls legend, h2 { font-size: 1rem; font-weight: 650; }
+.controls legend { padding-inline: 5px; }
+.inputs { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: end; gap: 8px; }
+.inputs label { min-inline-size: 0; display: grid; gap: 4px; font-size: .88rem; }
+select, button { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--stroke); border-radius: 2px; min-block-size: 34px; padding: 4px 8px; }
+select { min-inline-size: 0; max-inline-size: 100%; }
+button:not(:disabled) { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--focus); }
+button:disabled, input:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+.score, .timeline span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score { align-self: center; font-weight: 650; padding-inline: 4px; }
+.timeline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-block: 9px 5px; }
+.timeline input { inline-size: 100%; min-inline-size: 0; margin: 0; accent-color: var(--focus); min-block-size: 25px; }
+.source:empty { display: none; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block: 10px; }
+h2 { margin: 0 0 8px; }
+.game-screen { position: relative; display: grid; place-items: center; background: var(--screen); inline-size:100%; aspect-ratio: 16 / 9; overflow: hidden; }
+canvas { display: block; image-rendering: pixelated; background: var(--screen); }
+.game-screen video, .game-screen canvas { display: block; grid-area: 1 / 1; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; object-fit: contain; }
+.game-screen video { image-rendering: pixelated; }
+.native-placeholder { grid-area: 1 / 1; color: var(--desktop); padding: 8px; text-align: center; }
+.native-placeholder[hidden] { display: none; }
+.stack-pane { margin-block-end: 10px; }
+.stack { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-inline-size: 560px; }
+.stack figure { margin: 0; min-inline-size: 0; }
+.stack canvas { inline-size: 100%; block-size: auto; aspect-ratio: 1; border: 1px solid var(--screen); }
+.stack figcaption { margin-top: 4px; text-align: center; font: .85rem ui-monospace, monospace; }
+.caption { margin-top: 7px; }
+.decision { margin-top: 13px; white-space: normal; font-variant-numeric: tabular-nums; }
+.telemetry summary { cursor: pointer; font-weight: 650; }
+.telemetry[open] summary { margin-block-end: 8px; }
+.telemetry pre { margin: 0; padding: 10px; color: var(--terminal-ink); background: var(--terminal); min-block-size: 9rem; max-block-size: 15rem; overflow: auto; font: .9rem/1.5 ui-monospace, monospace; white-space: pre; }
+.status { margin-block: 9px; min-block-size: 1.3em; }
+footer a { color: inherit; }
+@media (max-width: 700px) {
+  .inputs { grid-template-columns: minmax(0, 1fr) auto; }
+  .views { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .views .pane { padding: 8px; }
+  .views h2 { min-block-size: 2.4em; }
+  .score { justify-self: end; }
+  .controls, .pane { padding-inline: 9px; }
+  button, select { min-block-size: 40px; }
+}
