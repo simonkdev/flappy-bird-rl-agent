@@ -55,7 +55,11 @@ function validateRun(run) {
     if (!integer(item.tick, 0, run.frameCount - 1) || (index && item.tick <= run.decisions[index - 1].tick) ||
         !integer(item.action, 0, 1) || !Number.isFinite(item.reward) || !integer(item.score, 0, MAX_FRAMES) ||
         ![0, 1, true, false].includes(item.alive) || !Array.isArray(item.stack) ||
-        item.stack.length !== STACK_SIZE || item.stack.some((tick) => !integer(tick, 0, item.tick))) {
+        item.stack.length !== STACK_SIZE || item.stack.some((tick) => !integer(tick, 0, item.tick)) ||
+        (item.probabilities !== undefined && (!Array.isArray(item.probabilities) || item.probabilities.length !== 2 ||
+          item.probabilities.some((p) => !Number.isFinite(p) || p < 0 || p > 1) ||
+          Math.abs(item.probabilities[0] + item.probabilities[1] - 1) > 0.001)) ||
+        (item.value !== undefined && !Number.isFinite(item.value))) {
       throw Error('Recording telemetry is invalid.');
     }
   }
@@ -110,7 +114,10 @@ function paint() {
     current.stack.forEach((tick, i) => displayFrame(stack[i], frames, tick));
     const first = Math.max(0, index - 7);
     function summary(item, i, done) {
-      const prefix = `step=${i + 1}  tick=${item.tick}  action=${item.action ? 'flap' : 'no_flap'}`;
+      const probs = item.probabilities
+        ? `  p(no_flap)=${item.probabilities[0].toFixed(3)}  p(flap)=${item.probabilities[1].toFixed(3)}` : '';
+      const value = Number.isFinite(item.value) ? `  value=${item.value.toFixed(2)}` : '';
+      const prefix = `step=${i + 1}  tick=${item.tick}  action=${item.action ? 'flap' : 'no_flap'}${probs}${value}`;
       return done
         ? `${prefix}  reward=${item.reward.toFixed(2)}  score=${item.score}  alive=${Number(item.alive)}`
         : prefix;
@@ -146,7 +153,7 @@ function syncNative() {
 }
 function finishPlayback() {
   pause();
-  status.textContent = 'Replay finished.';
+  status.textContent = active?.run.terminated === false ? 'Recording ended at the clip limit.' : 'Replay finished.';
 }
 function advance(now) {
   if (!playing || !active) return;
