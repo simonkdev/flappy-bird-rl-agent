@@ -14,6 +14,10 @@ FRAME_SCALE = 10
 STACK_SCALE = 2
 POLL_MILLISECONDS = 16
 POLICY_TICKS = 4
+DEFAULT_CHECKPOINT = str(
+    Path(__file__).resolve().parents[1]
+    / "checkpoints/spatial-cnn-fixed-observation-stable-long-horizon-from-290/best/ckpt-540"
+)
 
 
 def ppm_image_data(pixels, width, height):
@@ -180,7 +184,7 @@ class WatchApp:
         self.game_image = None
         self.stack_images = [None for _ in range(config.FRAME_STACK)]
 
-        self.checkpoint = tk.StringVar()
+        self.checkpoint = tk.StringVar(value=DEFAULT_CHECKPOINT)
         self.seed = tk.StringVar(value=str(config.VALIDATION_SEED_START))
         self.mode = tk.StringVar(value="Deterministic")
         self.native_window = tk.BooleanVar(value=True)
