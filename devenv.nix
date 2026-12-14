@@ -49,7 +49,7 @@
       cmake -S lib/flappy-bird-env -B lib/flappy-bird-env/build
       cmake --build lib/flappy-bird-env/build --target flappy_env_server flappy_env_vector_server
       python3 -u -m train.training \
-        --epochs 300 \
+        --epochs 260 \
         --env-backend cpp_vector \
         --rollout-steps 16384 \
         --num-envs 32 \
@@ -76,7 +76,7 @@
         --checkpoint-dir checkpoints/spatial-cnn-fixed-observation-stable-long-horizon-from-540-higher-actor-lr-batched-validation \
         --checkpoint-every 5 \
         --checkpoint-keep 10 \
-        --resume-from checkpoints/spatial-cnn-fixed-observation-stable-long-horizon-from-540-higher-actor-lr-batched-validation/latest/ckpt-660 \
+        --resume-from checkpoints/spatial-cnn-fixed-observation-stable-long-horizon-from-540-higher-actor-lr-batched-validation/latest/ckpt-700 \
         --min-available-memory-mib 2048 \
         --oom-score-adj 500
     '';
