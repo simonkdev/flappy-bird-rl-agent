@@ -22,18 +22,22 @@
     wayland-scanner
     libxkbcommon
     libffi
+    libglvnd
     glfw
+    mesa
     waylandpp
     gcc
     python313Packages.tensorflow
     python313Packages.numpy
     python313Packages.keras
     python313Packages.tkinter
+    python313Packages.tqdm
   ];
 
   languages.cplusplus.enable = true;
 
-  env.LD_LIBRARY_PATH = "${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib";
+  env.LD_LIBRARY_PATH = "${pkgs.wayland}/lib:${pkgs.libxkbcommon}/lib:${pkgs.libglvnd}/lib:${pkgs.mesa}/lib";
+  env.__EGL_VENDOR_LIBRARY_FILENAMES = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
 
   tasks = {
     "flappyrl:libdemo".exec =
