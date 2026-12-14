@@ -9,3 +9,5 @@ The native video and grayscale views have equal-sized panels and keep their orig
 Serve this directory over HTTP (for example `python3 -m http.server 4173`). There are no package installs, compile-time dependencies, model downloads, uploads, or server functions. When deployed on Vercel, keep Preview access protected until a public release is agreed.
 
 Upstream native game and engine: [TS-Code-Studios/flappy-bird](https://github.com/TS-Code-Studios/flappy-bird) (base game by TP-xx, engine by FRBFStudios). See the main project README for details.
+
+The sun/moon switch follows the browser’s light/dark preference on the first visit. Toggling away from it stores a local override; toggling back returns to following the browser.
