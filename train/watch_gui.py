@@ -16,7 +16,7 @@ POLL_MILLISECONDS = 16
 POLICY_TICKS = 4
 DEFAULT_CHECKPOINT = str(
     Path(__file__).resolve().parents[1]
-    / "checkpoints/spatial-cnn-fixed-observation-stable-long-horizon-from-290/best/ckpt-540"
+    / "artifacts/models/readme-heldout-winner/ckpt-540"
 )
 
 
