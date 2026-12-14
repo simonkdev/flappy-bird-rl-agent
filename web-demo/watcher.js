@@ -1,5 +1,5 @@
 const WIDTH = 42, HEIGHT = 42, STACK_SIZE = 5, FRAME_BYTES = WIDTH * HEIGHT;
-const MAX_FRAMES = 3601, MAX_DECISIONS = 3601;
+const MAX_FRAMES = 6001, MAX_DECISIONS = 3601;
 const byId = (id) => document.getElementById(id);
 const select = byId('run'), play = byId('play'), stop = byId('stop'), seek = byId('seek');
 const previous = byId('previous'), next = byId('next'), speed = byId('speed');
@@ -63,6 +63,7 @@ function validateRun(run) {
       throw Error('Recording telemetry is invalid.');
     }
   }
+  if (run.score !== run.decisions.at(-1).score) throw Error('Recording score does not match telemetry.');
   return run;
 }
 
@@ -286,7 +287,9 @@ try {
   if (new Set(runs.map((run) => run.id)).size !== runs.length) throw Error('Duplicate recording IDs.');
   select.replaceChildren(...runs.map((run) => new Option(run.title, run.id)));
   select.disabled = false;
-  await openRun(runs[0]);
+  const best = runs.reduce((leader, run) => run.score > leader.score ? run : leader);
+  select.value = best.id;
+  await openRun(best);
 } catch {
   select.replaceChildren(new Option('No recordings available'));
   status.textContent = 'No recordings are available in this build.';
